@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Precious Finance — DSA Management</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Outfit:wght@700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F0F4F9;color:#18212F;min-height:100vh}
+input,select,textarea,button{font-family:'DM Sans',sans-serif;outline:none}
+button{cursor:pointer}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}
+
+/* LAYOUT */
+#app{display:flex;min-height:100vh}
+#sidebar{width:230px;background:#fff;border-right:1px solid #EEF2FF;padding:20px 10px;display:flex;flex-direction:column;gap:2px;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:50}
+#main{margin-left:230px;flex:1;padding:26px 28px;min-height:100vh}
+
+/* SIDEBAR */
+.brand-label{font-size:9px;letter-spacing:2px;color:#94A3B8;text-transform:uppercase;margin-bottom:2px}
+.brand-name{font-family:'Outfit',sans-serif;font-size:17px;font-weight:900;color:#4338CA;letter-spacing:-0.5px;margin-bottom:2px}
+.brand-sub{font-size:10px;color:#CBD5E1;margin-bottom:16px}
+.nb{background:none;border:none;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:500;color:#64748B;transition:.18s;display:flex;align-items:center;gap:9px;width:100%;text-align:left}
+.nb:hover,.nb.act{background:#EEF2FF;color:#4338CA}
+.nb.act{font-weight:700}
+.access-box{border-radius:10px;padding:9px 12px;margin-bottom:12px;margin-top:4px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#4338CA,#7C3AED);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.storage-bar{background:#F1F5F9;border-radius:99px;height:5px;margin-bottom:12px}
+.storage-fill{background:linear-gradient(90deg,#4338CA,#7C3AED);border-radius:99px;height:100%;transition:width .4s}
+
+/* PAGE HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.page-title{font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.4px}
+.page-sub{font-size:12px;color:#94A3B8;margin-top:2px}
+
+/* CARDS */
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:20px 22px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:16px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:15px 17px}
+.stat-val{font-family:'Outfit',sans-serif;font-size:26px;font-weight:800}
+.stat-lbl{font-size:11.5px;color:#64748B;margin-bottom:4px}
+.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.value-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.value-card{border-radius:18px;padding:20px 22px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:10px;padding:9px 18px;font-size:13.5px;font-weight:600;transition:.18s;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.btn-p{background:linear-gradient(135deg,#4338CA,#7C3AED);color:#fff}
+.btn-p:hover{opacity:.88;transform:translateY(-1px)}
+.btn-g{background:#F1F5F9;color:#475569;border:1.5px solid #E2E8F0}
+.btn-g:hover{background:#E2E8F0}
+.btn-d{background:#FFF1F2;color:#BE123C}
+.btn-d:hover{background:#FFE4E6}
+.btn-sm{padding:5px 9px;font-size:11px;font-weight:600;border:none;border-radius:7px;cursor:pointer}
+
+/* FORM */
+.inp{width:100%;border:1.5px solid #E2E8F0;border-radius:10px;padding:9px 13px;font-size:13.5px;background:#F8FAFC;transition:.18s}
+.inp:focus{border-color:#6366F1;background:#fff;box-shadow:0 0 0 3px #EEF2FF}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-label{font-size:12px;color:#64748B;display:block;margin-bottom:6px}
+.sec-hd{font-size:10.5px;font-weight:700;color:#94A3B8;letter-spacing:.8px;text-transform:uppercase;margin:16px 0 9px;padding-bottom:6px;border-bottom:1px solid #F1F5F9}
+.err-box{background:#FFF1F2;border:1px solid #FFE4E6;border-radius:9px;padding:9px 13px;font-size:13px;color:#BE123C;margin-top:11px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 13px;text-align:left;font-size:11px;font-weight:700;color:#64748B;background:#FAFBFF;border-bottom:1.5px solid #F1F5F9;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:#4338CA}
+td{border-bottom:1px solid #F1F5F9;padding:11px 13px;font-size:12.5px;vertical-align:middle}
+tr:hover td{background:#F8FAFC}
+
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.bdg-dot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-weight:700;font-size:11px;white-space:nowrap}
+
+/* FILTER BAR */
+.filter-bar{background:#fff;border-radius:18px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:13px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.filter-bar .inp{flex:1 1 150px;max-width:200px}
+
+/* MODAL */
+.ovl{position:fixed;inset:0;background:rgba(15,23,42,.52);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.mdl{background:#fff;border-radius:22px;width:100%;max-width:620px;padding:30px;max-height:93vh;overflow-y:auto;animation:mIn .22s}
+@keyframes mIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.mdl-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.mdl-hd h2{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800}
+.mdl-close{background:#F1F5F9;border:none;border-radius:8px;width:30px;height:30px;font-size:16px;color:#64748B;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.view-row{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #F1F5F9;font-size:13px}
+.view-key{color:#64748B;font-size:12px;flex-shrink:0;margin-right:12px;min-width:110px}
+.view-val{font-weight:600;text-align:right}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 22px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:999;box-shadow:0 6px 24px rgba(0,0,0,.15);animation:tIn .3s}
+@keyframes tIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* LOGIN */
+#login-screen{min-height:100vh;background:linear-gradient(135deg,#0F172A,#1E1B4B,#0F172A);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:22px;padding:30px 26px;backdrop-filter:blur(20px);width:100%;max-width:420px;animation:fU .5s}
+@keyframes fU{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.li{width:100%;border:1.5px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;font-size:14px;background:rgba(255,255,255,.06);color:#fff;transition:.18s}
+.li::placeholder{color:rgba(255,255,255,.3)}
+.li:focus{border-color:#818CF8;background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(129,140,248,.2)}
+
+/* EMPLOYEE CARDS */
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px}
+.emp-card{background:#fff;border-radius:18px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:20px}
+.emp-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+
+/* SETTINGS */
+.access-table{width:100%;border-collapse:collapse;margin-top:8px}
+.access-table td{padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:13px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{display:none}
+  #main{margin-left:0;padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div style="width:100%;max-width:420px;animation:fU .5s">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-bottom:8px">DSA Partner</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:34px;font-weight:900;color:#fff;letter-spacing:-1px">Precious Finance</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.3);margin-top:4px">DSA Management Suite</div>
+    </div>
+    <div class="login-box">
+      <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:20px">Employee Sign In</div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:12px;color:rgba(255,255,255,.45);display:block;margin-bottom:7px">Username</label>
+        <input class="li" id="li-user" placeholder="Enter your username" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div style="margin-bottom:18px">
+        <label style="font-size:12px;color:rgba(255,255,255,.45);display:block;margin-bottom:7px">Password</label>
+        <div style="position:relative">
+          <input class="li" id="li-pass" style="padding-right:44px" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/>
+          <button onclick="togglePw()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,.4);font-size:15px;cursor:pointer" id="li-eye">👁</button>
+        </div>
+      </div>
+      <div id="li-err" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:9px;padding:10px 14px;font-size:13px;color:#FCA5A5;margin-bottom:14px"></div>
+      <button onclick="doLogin()" style="width:100%;background:linear-gradient(135deg,#4338CA,#7C3AED);color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer">Sign In →</button>
+      <div style="margin-top:18px;padding:14px;background:rgba(255,255,255,.04);border-radius:12px;font-size:12px;color:rgba(255,255,255,.35);line-height:2">
+        <div style="color:rgba(255,255,255,.55);font-weight:700;margin-bottom:4px">Login Credentials</div>
+        <div><span style="color:#FDE68A;font-weight:600">Admin</span>: admin / admin@123</div>
+        <div><span style="color:#C4B5FD;font-weight:600">Back Office</span>: backoffice / back@123</div>
+        <div><span style="color:#6EE7B7;font-weight:600">Team Manager</span>: manager1 / mgr@123</div>
+        <div><span style="color:#FBCFE8;font-weight:600">Telecaller</span>: telecaller1 / tele@123</div>
+        <div><span style="color:#BAE6FD;font-weight:600">Employee</span>: emp1 / emp@123</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <aside id="sidebar">
+    <div style="padding:0 8px 6px">
+      <div class="brand-label">DSA Partner</div>
+      <div class="brand-name">Precious Finance</div>
+      <div class="brand-sub">Management Suite</div>
+    </div>
+    <div id="nav-links"></div>
+    <div style="margin-top:auto;border-top:1px solid #F1F5F9;padding-top:14px;padding-left:8px;padding-right:8px">
+      <div id="access-badge" class="access-box"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="user-avatar" id="user-initials"></div>
+        <div>
+          <div style="font-size:13px;font-weight:700" id="user-name-display"></div>
+          <span id="user-role-badge" class="bdg" style="font-size:10px;padding:2px 8px"></span>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#94A3B8;margin-bottom:5px" id="storage-txt">Storage: 0 KB</div>
+      <div class="storage-bar"><div class="storage-fill" id="storage-fill" style="width:0%"></div></div>
+      <button class="btn btn-g" style="width:100%;justify-content:center;font-size:12px" onclick="doLogout()">Sign Out</button>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-sub" id="page-date"></div>
+      </div>
+      <div id="page-actions"></div>
+    </div>
+    <div id="page-content"></div>
+  </main>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div id="modal-ovl" class="ovl" style="display:none" onclick="if(event.target===this&&currentModal!=='del'&&currentModal!=='deluser')closeModal()">
+  <div class="mdl" id="modal-box"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────────
+const SK = {U:'pf_users_v5', L:'pf_leads_v7', C:'pf_cu_v5'};
+const load = (k,fb) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb;}catch{return fb;} };
+const save = (k,v)  => { try{localStorage.setItem(k,JSON.stringify(v));}catch{} };
+const uid  = ()     => 'L'+Date.now().toString(36).toUpperCase();
+const eid  = ()     => 'E'+Date.now().toString(36).toUpperCase();
+const fmt  = n      => '₹'+Number(n).toLocaleString('en-IN');
+
+const SEED_USERS = [
+  {id:'u_admin', username:'admin',       password:'admin@123',  role:'admin',       name:'Admin User',   active:true},
+  {id:'u_bo',    username:'backoffice',  password:'back@123',   role:'backoffice',  name:'Back Office',  active:true},
+  {id:'u_tm1',   username:'manager1',    password:'mgr@123',    role:'teammanager', name:'Suresh Nair',  active:true},
+  {id:'u_tm2',   username:'manager2',    password:'mgr2@123',   role:'teammanager', name:'Kavita Mehta', active:true},
+  {id:'u_tc1',   username:'telecaller1', password:'tele@123',   role:'telecaller',  name:'Riya Desai',   active:true},
+  {id:'u_emp1',  username:'emp1',        password:'emp@123',    role:'employee',    name:'Amit Joshi',   active:true},
+];
+const SEED_LEADS = [
+  {id:'L001',customerName:'Arjun Mehta',  phone:'9876543210',email:'arjun@mail.com',loanType:'Home Loan',    loanSecurity:'Secured',  amountApplied:5000000,amountApproved:4500000,amountDisbursed:0,      status:'In Progress',  dsaName:'Precious Finance',bank:'HDFC Bank', bankerName:'Rajesh Kumar',bankerMobile:'9811223344',bankerEmail:'rajesh@hdfc.com', assignedTo:'u_emp1',telecaller:'u_tc1',teamManager:'u_tm1',loginDate:'2026-05-10',disburseDate:'',        remarks:'Docs submitted',addedBy:'u_emp1', companyName:'Tata Consultancy Services',salaryAccount:'HDFC Bank',grossSalary:120000,netSalary:95000},
+  {id:'L002',customerName:'Priya Sharma', phone:'9123456780',email:'',              loanType:'Personal Loan',loanSecurity:'Unsecured',amountApplied:600000, amountApproved:500000, amountDisbursed:500000, status:'Disbursed',     dsaName:'Precious Finance',bank:'ICICI Bank',bankerName:'Sunita Rao',  bankerMobile:'9822334455',bankerEmail:'sunita@icici.com',assignedTo:'u_tc1', telecaller:'u_tc1',teamManager:'u_tm1',loginDate:'2026-05-08',disburseDate:'2026-05-15',remarks:'Disbursed',     addedBy:'u_tc1',  companyName:'Infosys Ltd',              salaryAccount:'ICICI Bank',grossSalary:85000, netSalary:68000},
+  {id:'L003',customerName:'Deepak Nair',  phone:'9012345678',email:'',              loanType:'Business Loan',loanSecurity:'Unsecured',amountApplied:2500000,amountApproved:0,      amountDisbursed:0,      status:'Rejected',     dsaName:'Precious Finance',bank:'Axis Bank', bankerName:'',            bankerMobile:'',          bankerEmail:'',               assignedTo:'u_emp1',telecaller:'u_tc1',teamManager:'u_tm2',loginDate:'2026-05-05',disburseDate:'',        remarks:'Low CIBIL',     addedBy:'u_emp1', companyName:'Self Employed',            salaryAccount:'',          grossSalary:0,     netSalary:0},
+  {id:'L004',customerName:'Neha Gupta',   phone:'9900112233',email:'neha@mail.com', loanType:'Car Loan',     loanSecurity:'Secured',  amountApplied:900000, amountApproved:800000, amountDisbursed:0,      status:'Approved',     dsaName:'Precious Finance',bank:'SBI',       bankerName:'Vikram Shah',  bankerMobile:'9833445566',bankerEmail:'vikram@sbi.com',  assignedTo:'u_emp1',telecaller:'u_tc1',teamManager:'u_tm2',loginDate:'2026-05-20',disburseDate:'',        remarks:'Fresh inquiry', addedBy:'u_emp1', companyName:'Wipro Technologies',       salaryAccount:'SBI',       grossSalary:70000, netSalary:56000},
+];
+
+const LOAN_TYPES = ['Home Loan','Personal Loan','Business Loan','Car Loan','Education Loan','Loan Against Property','Gold Loan','Mortgage Loan','Plot Loan','Top-Up Loan'];
+const BANKS      = ['HDFC Bank','ICICI Bank','Axis Bank','SBI','Kotak Bank','Yes Bank','PNB','Bank of Baroda','Canara Bank','IndusInd Bank','IDFC First Bank','Federal Bank','Bajaj Finserv','Tata Capital','Muthoot Finance'];
+const STATUSES   = ['New','In Progress','Documents Pending','Approved','Rejected','Disbursed','On Hold'];
+const SS = {
+  'New':               {bg:'#EFF6FF',text:'#1D4ED8',dot:'#60A5FA'},
+  'In Progress':       {bg:'#FFFBEB',text:'#B45309',dot:'#F59E0B'},
+  'Documents Pending': {bg:'#FDF4FF',text:'#7E22CE',dot:'#C084FC'},
+  'Approved':          {bg:'#F0FDF4',text:'#166534',dot:'#4ADE80'},
+  'Rejected':          {bg:'#FFF1F2',text:'#BE123C',dot:'#FB7185'},
+  'Disbursed':         {bg:'#F0FDFA',text:'#0F766E',dot:'#2DD4BF'},
+  'On Hold':           {bg:'#FFF7ED',text:'#C2410C',dot:'#FB923C'},
+};
+const RB = {
+  admin:      {bg:'#FEF3C7',text:'#92400E',label:'Admin'},
+  backoffice: {bg:'#EDE9FE',text:'#5B21B6',label:'Back Office'},
+  teammanager:{bg:'#ECFDF5',text:'#065F46',label:'Team Manager'},
+  telecaller: {bg:'#FCE7F3',text:'#9D174D',label:'Telecaller'},
+  employee:   {bg:'#E0F2FE',text:'#075985',label:'Employee'},
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let users    = load(SK.U, SEED_USERS);
+let leads    = load(SK.L, SEED_LEADS);
+let cu       = load(SK.C, null);
+let view     = 'dashboard';
+let sortK    = 'date', sortD = 'desc';
+let search   = '', fStatus = 'All', fSec = 'All', fAgent = 'All', fTele = 'All';
+let currentModal = null;
+let selItem  = null;
+
+// ─── ACCESS CONTROL ───────────────────────────────────────────────────────────
+// ADMIN + BACKOFFICE  = ALL leads
+// TEAM MANAGER        = leads where teamManager === cu.id
+// TELECALLER/EMPLOYEE = leads where assignedTo / telecaller / addedBy === cu.id
+function scopeLeads() {
+  if (!cu) return [];
+  if (cu.role==='admin' || cu.role==='backoffice') return leads;
+  if (cu.role==='teammanager') return leads.filter(l=>l.teamManager===cu.id);
+  return leads.filter(l=>l.assignedTo===cu.id||l.telecaller===cu.id||l.addedBy===cu.id);
+}
+const isFullAccess = () => cu && (cu.role==='admin'||cu.role==='backoffice');
+const isMgr        = () => cu && cu.role==='teammanager';
+const isAdm        = () => cu && cu.role==='admin';
+const uName        = id => (users.find(u=>u.id===id)||{name:'—'}).name;
+
+// ─── PERSIST ─────────────────────────────────────────────────────────────────
+function persist() { save(SK.U,users); save(SK.L,leads); save(SK.C,cu); updateStorage(); }
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg,type='success') {
+  const t=document.getElementById('toast');
+  t.textContent=(type==='error'?'✕ ':'✓ ')+msg;
+  t.style.background=type==='error'?'#FFF1F2':'#F0FDF4';
+  t.style.color=type==='error'?'#BE123C':'#166534';
+  t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.display='none',3000);
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function togglePw() {
+  const i=document.getElementById('li-pass');
+  const e=document.getElementById('li-eye');
+  i.type=i.type==='password'?'text':'password';
+  e.textContent=i.type==='password'?'👁':'🙈';
+}
+function doLogin() {
+  const u=document.getElementById('li-user').value.trim();
+  const p=document.getElementById('li-pass').value;
+  const found=users.find(x=>x.username===u&&x.password===p);
+  const errEl=document.getElementById('li-err');
+  if (!found)        { errEl.textContent='Invalid username or password'; errEl.style.display='block'; return; }
+  if (!found.active) { errEl.textContent='Account deactivated. Contact admin.'; errEl.style.display='block'; return; }
+  cu=found; save(SK.C,cu);
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+}
+function doLogout() {
+  cu=null; save(SK.C,null);
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('li-user').value='';
+  document.getElementById('li-pass').value='';
+  document.getElementById('li-err').style.display='none';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function initApp() {
+  // Set date
+  document.getElementById('page-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // User display
+  const ini=cu.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+  document.getElementById('user-initials').textContent=ini;
+  document.getElementById('user-name-display').textContent=cu.name;
+  const rb=RB[cu.role]||RB.employee;
+  const rbEl=document.getElementById('user-role-badge');
+  rbEl.textContent=rb.label; rbEl.style.background=rb.bg; rbEl.style.color=rb.text;
+  // Access badge
+  const ab=document.getElementById('access-badge');
+  if (isFullAccess()) {
+    ab.style.background='#EEF2FF'; ab.style.border='1px solid #C7D2FE';
+    ab.innerHTML='<div style="font-size:10px;font-weight:700;color:#4338CA">🔓 FULL ACCESS</div><div style="font-size:11px;color:#6366F1">All leads visible</div>';
+  } else if (isMgr()) {
+    ab.style.background='#ECFDF5'; ab.style.border='1px solid #A7F3D0';
+    ab.innerHTML='<div style="font-size:10px;font-weight:700;color:#065F46">👔 TEAM ACCESS</div><div style="font-size:11px;color:#10B981">Your team\'s leads only</div>';
+  } else {
+    ab.style.background='#F0F9FF'; ab.style.border='1px solid #BAE6FD';
+    ab.innerHTML='<div style="font-size:10px;font-weight:700;color:#075985">🔒 MY LEADS ONLY</div><div style="font-size:11px;color:#0EA5E9">Only your assigned leads</div>';
+  }
+  // Nav
+  buildNav();
+  updateStorage();
+  setView('dashboard');
+}
+
+function updateStorage() {
+  const kb=((JSON.stringify(leads).length+JSON.stringify(users).length)/1024).toFixed(1);
+  const pct=Math.min((kb/5120)*100,100).toFixed(1);
+  document.getElementById('storage-txt').textContent='Storage: '+kb+' KB / 5120 KB';
+  document.getElementById('storage-fill').style.width=pct+'%';
+}
+
+function buildNav() {
+  const navItems = [
+    {id:'dashboard',icon:'▣',label:'Dashboard'},
+    ...(isFullAccess()||isMgr()?[{id:'leads',icon:'◈',label:isMgr()?'Team Leads':'All Leads'}]:[]),
+    {id:'myLeads',icon:'◎',label:'My Leads'},
+    ...(isAdm()?[{id:'employees',icon:'◉',label:'Employees'}]:[]),
+    ...(isAdm()?[{id:'settings',icon:'⚙',label:'Settings'}]:[]),
+  ];
+  document.getElementById('nav-links').innerHTML=navItems.map(n=>
+    `<button class="nb${view===n.id?' act':''}" onclick="setView('${n.id}')"><span style="font-size:14px">${n.icon}</span>${n.label}</button>`
+  ).join('');
+}
+
+// ─── SET VIEW ────────────────────────────────────────────────────────────────
+function setView(v) {
+  view=v; buildNav();
+  const titles = {dashboard:'Dashboard',leads:isMgr()?'Team Leads':'All Leads',myLeads:'My Leads',employees:'Employees',settings:'Settings'};
+  document.getElementById('page-title').textContent=titles[v]||'';
+  const pa=document.getElementById('page-actions');
+  pa.innerHTML='';
+  if (v==='leads'||v==='myLeads') pa.innerHTML='<button class="btn btn-p" onclick="openLeadModal()">+ Add Lead</button>';
+  if (v==='employees'&&isAdm()) pa.innerHTML='<button class="btn btn-p" onclick="openUserModal()">+ Add Employee</button>';
+  const c=document.getElementById('page-content');
+  if (v==='dashboard') renderDashboard(c);
+  else if (v==='leads') renderLeads(c, scopeLeads());
+  else if (v==='myLeads') renderLeads(c, leads.filter(l=>l.assignedTo===cu.id||l.telecaller===cu.id||l.addedBy===cu.id));
+  else if (v==='employees'&&isAdm()) renderEmployees(c);
+  else if (v==='settings'&&isAdm()) renderSettings(c);
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function renderDashboard(c) {
+  const sl=scopeLeads();
+  const S={
+    total:sl.length,
+    approved:sl.filter(l=>['Approved','Disbursed'].includes(l.status)).length,
+    pending:sl.filter(l=>['New','In Progress','Documents Pending'].includes(l.status)).length,
+    rejected:sl.filter(l=>l.status==='Rejected').length,
+    disbursed:sl.filter(l=>l.status==='Disbursed').length,
+    secured:sl.filter(l=>l.loanSecurity==='Secured').length,
+    unsecured:sl.filter(l=>l.loanSecurity==='Unsecured').length,
+    totalVal:sl.reduce((s,l)=>s+ +l.amount,0),
+    approvedVal:sl.filter(l=>['Approved','Disbursed'].includes(l.status)).reduce((s,l)=>s+ +l.amount,0),
+  };
+  const bannerColor=isFullAccess()?{bg:'linear-gradient(135deg,#EEF2FF,#E0E7FF)',border:'#A5B4FC',icon:'🔓',titleC:'#4338CA',subC:'#6366F1',title:'Showing ALL leads — Full Access',sub:'Admin / Back Office can see all leads across all teams'}:
+    isMgr()?{bg:'linear-gradient(135deg,#ECFDF5,#D1FAE5)',border:'#6EE7B7',icon:'👔',titleC:'#065F46',subC:'#10B981',title:`Showing your team's leads (${S.total} leads)`,sub:'Leads where you are the assigned Team Manager'}:
+    {bg:'linear-gradient(135deg,#F0F9FF,#E0F2FE)',border:'#7DD3FC',icon:'🔒',titleC:'#075985',subC:'#0EA5E9',title:'Showing only your assigned leads',sub:'Leads assigned to you, added by you, or where you are telecaller'};
+  const statLabel=isFullAccess()?'Total Leads':isMgr()?'Team Leads':'My Leads';
+  const stats=[
+    {l:statLabel,v:S.total,i:'◈',c:'#4338CA',bg:'#EEF2FF'},
+    {l:'Approved',v:S.approved,i:'✓',c:'#059669',bg:'#D1FAE5'},
+    {l:'Disbursed',v:S.disbursed,i:'⊕',c:'#0F766E',bg:'#CCFBF1'},
+    {l:'Pending',v:S.pending,i:'⟳',c:'#B45309',bg:'#FEF3C7'},
+    {l:'Rejected',v:S.rejected,i:'✕',c:'#BE123C',bg:'#FFE4E6'},
+    {l:'Secured',v:S.secured,i:'🔒',c:'#1D4ED8',bg:'#DBEAFE'},
+    {l:'Unsecured',v:S.unsecured,i:'🔓',c:'#7E22CE',bg:'#F3E8FF'},
+  ];
+  const recent=[...sl].sort((a,b)=>b.date>a.date?1:-1).slice(0,5);
+  c.innerHTML=`
+    <div style="background:${bannerColor.bg};border:1.5px solid ${bannerColor.border};border-radius:14px;padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:22px">${bannerColor.icon}</span>
+      <div><div style="font-weight:700;font-size:13px;color:${bannerColor.titleC}">${bannerColor.title}</div>
+      <div style="font-size:12px;color:${bannerColor.subC};margin-top:1px">${bannerColor.sub}</div></div>
+    </div>
+    <div class="stat-grid">${stats.map(s=>`
+      <div class="stat-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="stat-lbl">${s.l}</div><div class="stat-val" style="color:${s.c}">${s.v}</div></div>
+          <div class="stat-icon" style="background:${s.bg};color:${s.c}">${s.i}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="value-grid">
+      <div class="value-card" style="background:linear-gradient(135deg,#4338CA,#7C3AED)">
+        <div style="font-size:12px;color:rgba(255,255,255,.6)">${isFullAccess()?'Total':isMgr()?'Team':'My'} Portfolio Value</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:#fff;margin-top:5px">${fmt(S.totalVal)}</div>
+      </div>
+      <div class="value-card" style="background:linear-gradient(135deg,#059669,#10B981)">
+        <div style="font-size:12px;color:rgba(255,255,255,.6)">Approved Value</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:#fff;margin-top:5px">${fmt(S.approvedVal)}</div>
+      </div>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-weight:700;font-size:14px">Recent Leads</div>
+        <button class="btn btn-g" style="font-size:12px" onclick="setView('${(isFullAccess()||isMgr())?'leads':'myLeads'}')">View All →</button>
+      </div>
+      ${buildTable(recent)}
+    </div>`;
+}
+
+// ─── LEADS ────────────────────────────────────────────────────────────────────
+function renderLeads(c, baseLeads) {
+  let fl=baseLeads.filter(l=>{
+    const q=search.toLowerCase();
+    return (!q||l.customerName?.toLowerCase().includes(q)||l.phone?.includes(q)||l.id?.toLowerCase().includes(q)||l.bankerName?.toLowerCase().includes(q))
+      &&(fStatus==='All'||l.status===fStatus)
+      &&(fSec==='All'||l.loanSecurity===fSec)
+      &&(fAgent==='All'||l.assignedTo===fAgent)
+      &&(fTele==='All'||l.telecaller===fTele);
+  }).sort((a,b)=>{
+    let va=a[sortK],vb=b[sortK];
+    if(sortK==='amount'){va=+va;vb=+vb;}
+    return sortD==='asc'?(va>vb?1:-1):(va<vb?1:-1);
+  });
+  c.innerHTML=`
+    <div class="filter-bar">
+      <input class="inp" style="flex:1 1 180px;max-width:220px" placeholder="🔍 Name / phone / ID…" value="${search}" oninput="search=this.value;setView(view)"/>
+      <select class="inp" style="flex:1 1 120px;max-width:155px" onchange="fStatus=this.value;setView(view)">
+        <option value="All"${fStatus==='All'?' selected':''}>All Statuses</option>
+        ${STATUSES.map(s=>`<option${fStatus===s?' selected':''}>${s}</option>`).join('')}
+      </select>
+      <select class="inp" style="flex:1 1 110px;max-width:140px" onchange="fSec=this.value;setView(view)">
+        <option value="All"${fSec==='All'?' selected':''}>All Security</option>
+        <option${fSec==='Secured'?' selected':''}>Secured</option>
+        <option${fSec==='Unsecured'?' selected':''}>Unsecured</option>
+      </select>
+      ${isFullAccess()?`<select class="inp" style="flex:1 1 130px;max-width:160px" onchange="fAgent=this.value;setView(view)">
+        <option value="All"${fAgent==='All'?' selected':''}>All Agents</option>
+        ${users.map(u=>`<option value="${u.id}"${fAgent===u.id?' selected':''}>${u.name}</option>`).join('')}
+      </select>`:''}
+      <select class="inp" style="flex:1 1 130px;max-width:155px" onchange="fTele=this.value;setView(view)">
+        <option value="All"${fTele==='All'?' selected':''}>All Telecallers</option>
+        ${users.filter(u=>['telecaller','employee'].includes(u.role)).map(u=>`<option value="${u.id}"${fTele===u.id?' selected':''}>${u.name}</option>`).join('')}
+      </select>
+      <div style="font-size:12px;color:#94A3B8;margin-left:auto">${fl.length} leads</div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">${buildTable(fl)}</div>`;
+}
+
+// ─── TABLE ────────────────────────────────────────────────────────────────────
+function buildTable(data) {
+  const cols=[['id','Lead ID'],['customerName','Customer'],['companyName','Company'],['dsaName','DSA Name'],['loanType','Loan Type'],['loanSecurity','Security'],['amountApplied','Applied Amount'],['amountApproved','Approved Amount'],['amountDisbursed','Disbursed Amount'],['salaryAccount','Salary A/C'],['grossSalary','Gross Salary'],['netSalary','Net Salary'],['bank','Bank'],['bankerName','Banker Details'],['status','Status'],['assignedTo','Agent'],['telecaller','Telecaller'],['teamManager','Team Manager'],['loginDate','Login Date'],['disburseDate','Disburse Date']];
+  const hdr=cols.map(([k,l])=>`<th onclick="doSort('${k}')">${l}${sortK===k?(sortD==='asc'?' ↑':' ↓'):''}</th>`).join('')+'<th style="text-align:center">Actions</th>';
+  if (!data.length) return `<div class="tbl-wrap"><table><thead><tr>${hdr}</tr></thead><tbody><tr><td colspan="18" style="padding:40px;text-align:center;color:#94A3B8">No leads found</td></tr></tbody></table></div>`;
+  const rows=data.map(l=>{
+    const sc=SS[l.status]||SS['New'];
+    const sec=l.loanSecurity==='Secured';
+    const banker=l.bankerName?`<div style="min-width:150px"><div style="font-weight:600;font-size:12px;color:#1E293B">${l.bankerName}</div>${l.bankerMobile?`<div style="font-size:11px;color:#4338CA;margin-top:2px">📞 ${l.bankerMobile}</div>`:''} ${l.bankerEmail?`<div style="font-size:11px;color:#64748B;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">✉ ${l.bankerEmail}</div>`:''}</div>`:'<span style="color:#CBD5E1;font-size:12px">—</span>';
+    return `<tr>
+      <td><span style="font-family:monospace;font-size:10px;background:#F1F5F9;padding:2px 6px;border-radius:5px;color:#64748B">${l.id}</span></td>
+      <td><div style="font-weight:600;font-size:13px">${l.customerName}</div><div style="font-size:11px;color:#94A3B8">${l.phone}</div></td>
+      <td><div style="font-weight:600;font-size:12px;color:#1E293B">${l.companyName||'—'}</div></td>
+      <td><span class="tag" style="background:#EEF2FF;color:#4338CA">🏢 ${l.dsaName||'—'}</span></td>
+      <td style="color:#475569">${l.loanType}</td>
+      <td><span class="bdg" style="background:${sec?'#DBEAFE':'#F3E8FF'};color:${sec?'#1D4ED8':'#7E22CE'}"><span class="bdg-dot" style="background:${sec?'#60A5FA':'#C084FC'}"></span>${l.loanSecurity}</span></td>
+      <td style="font-size:12px;font-weight:600;color:#4338CA;white-space:nowrap">${l.amountApplied?fmt(l.amountApplied):'—'}</td>
+      <td style="font-size:12px;font-weight:600;color:#059669;white-space:nowrap">${l.amountApproved?fmt(l.amountApproved):'—'}</td>
+      <td style="font-size:12px;font-weight:600;color:#0F766E;white-space:nowrap">${l.amountDisbursed?fmt(l.amountDisbursed):'—'}</td>
+      <td style="font-size:12px;color:#475569">${l.salaryAccount||'—'}</td>
+      <td style="font-size:12px;font-weight:600;color:#059669;white-space:nowrap">${l.grossSalary?fmt(l.grossSalary):'—'}</td>
+      <td style="font-size:12px;font-weight:600;color:#0F766E;white-space:nowrap">${l.netSalary?fmt(l.netSalary):'—'}</td>
+      <td style="color:#475569;font-size:12px">${l.bank}</td>
+      <td>${banker}</td>
+      <td><span class="bdg" style="background:${sc.bg};color:${sc.text}"><span class="bdg-dot" style="background:${sc.dot}"></span>${l.status}</span></td>
+      <td style="color:#475569;font-size:12px;white-space:nowrap">${uName(l.assignedTo)}</td>
+      <td>${l.telecaller?`<span class="tag" style="background:#FCE7F3;color:#9D174D">📞 ${uName(l.telecaller)}</span>`:'<span style="color:#CBD5E1">—</span>'}</td>
+      <td>${l.teamManager?`<span class="tag" style="background:#ECFDF5;color:#065F46">👔 ${uName(l.teamManager)}</span>`:'<span style="color:#CBD5E1">—</span>'}</td>
+      <td style="color:#475569;font-size:12px;white-space:nowrap">${l.loginDate||'—'}</td>
+      <td style="font-size:12px;white-space:nowrap;font-weight:600;color:${l.disburseDate?'#059669':'#CBD5E1'}">${l.disburseDate||'—'}</td>
+      <td style="text-align:center">
+        <div style="display:flex;gap:5px;justify-content:center">
+          <button class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="viewLead('${l.id}')">View</button>
+          <button class="btn-sm" style="background:#EEF2FF;color:#4338CA" onclick="editLead('${l.id}')">Edit</button>
+          ${isAdm()?`<button class="btn-sm" style="background:#FFF1F2;color:#BE123C" onclick="confirmDelete('${l.id}')">Del</button>`:''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table><thead><tr>${hdr}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function doSort(k) {
+  if(sortK===k) sortD=sortD==='asc'?'desc':'asc'; else{sortK=k;sortD='asc';}
+  setView(view);
+}
+
+// ─── EMPLOYEES ────────────────────────────────────────────────────────────────
+function renderEmployees(c) {
+  c.innerHTML='<div class="emp-grid">'+users.map(u=>{
+    const uL=leads.filter(l=>l.assignedTo===u.id||l.addedBy===u.id||l.telecaller===u.id||l.teamManager===u.id);
+    const app=uL.filter(l=>['Approved','Disbursed'].includes(l.status)).length;
+    const conv=uL.length?Math.round((app/uL.length)*100):0;
+    const rb=RB[u.role]||RB.employee;
+    const ini=u.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+    return `<div class="emp-card" style="opacity:${u.active?1:.62}">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:14px">
+        <div class="emp-avatar" style="background:${u.active?'linear-gradient(135deg,#4338CA,#7C3AED)':'#CBD5E1'}">${ini}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.name}</div>
+          <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
+            <span class="bdg" style="background:${rb.bg};color:${rb.text};font-size:10px;padding:2px 7px">${rb.label}</span>
+            <span class="bdg" style="background:${u.active?'#F0FDF4':'#F1F5F9'};color:${u.active?'#166534':'#94A3B8'};font-size:10px;padding:2px 7px">${u.active?'Active':'Inactive'}</span>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#94A3B8;margin-bottom:12px">@${u.username}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+        ${[['Leads',uL.length,'#4338CA'],['Approved',app,'#059669'],['Conv.',conv+'%','#0F766E']].map(([l,v,col])=>`
+        <div style="background:#F8FAFC;border-radius:9px;padding:8px 10px;text-align:center">
+          <div style="font-size:10px;color:#94A3B8">${l}</div>
+          <div style="font-size:17px;font-weight:700;color:${col}">${v}</div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:#64748B">Conversion</span><span style="font-weight:700;color:#059669">${conv}%</span></div>
+        <div style="background:#E2E8F0;border-radius:99px;height:6px"><div style="width:${conv}%;background:linear-gradient(90deg,#4338CA,#7C3AED);border-radius:99px;height:100%"></div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-g" style="flex:1;justify-content:center;font-size:12px" onclick="editUser('${u.id}')">Edit</button>
+        ${u.id!=='u_admin'?`<button class="btn" style="flex:1;justify-content:center;font-size:12px;background:${u.active?'#FFF1F2':'#F0FDF4'};color:${u.active?'#BE123C':'#166534'};border:none" onclick="toggleUser('${u.id}')">${u.active?'Deactivate':'Activate'}</button>`:''}
+        ${u.id!=='u_admin'&&u.id!==cu.id?`<button class="btn btn-d" style="justify-content:center;font-size:12px;padding:9px 12px" onclick="confirmDeleteUser('${u.id}','${u.name}')">🗑</button>`:''}
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+function renderSettings(c) {
+  const kb=((JSON.stringify(leads).length+JSON.stringify(users).length)/1024).toFixed(1);
+  const pct=Math.min((kb/5120)*100,100).toFixed(1);
+  c.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px">
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px">Storage Usage</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:#64748B">Used</span><span style="font-weight:600">${kb} KB / 5120 KB</span></div>
+      <div style="background:#F1F5F9;border-radius:99px;height:10px;margin-bottom:6px"><div style="width:${pct}%;background:linear-gradient(90deg,#4338CA,#7C3AED);border-radius:99px;height:100%"></div></div>
+      <div style="font-size:12px;color:#94A3B8;margin-bottom:14px">${pct}% used</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        ${[['Total Leads',leads.length],['Employees',users.length],['Approved',leads.filter(l=>['Approved','Disbursed'].includes(l.status)).length],['Rejected',leads.filter(l=>l.status==='Rejected').length]].map(([l,v])=>`
+        <div style="background:#F8FAFC;border-radius:9px;padding:10px 12px"><div style="font-size:11px;color:#94A3B8">${l}</div><div style="font-size:20px;font-weight:700;color:#4338CA">${v}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px">Export Data</div>
+      <p style="font-size:13px;color:#64748B;margin-bottom:16px;line-height:1.6">Export all leads as CSV for reporting or backup.</p>
+      <button class="btn btn-p" style="width:100%;justify-content:center" onclick="exportCSV()">⬇ Export Leads as CSV</button>
+      <div style="margin-top:10px;font-size:12px;color:#94A3B8">${leads.length} leads will be exported</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px">Access Control Rules</div>
+      <table class="access-table">
+        ${[
+          {r:'Admin',       i:'🔓',c:'#4338CA',bg:'#EEF2FF',d:'All leads, delete, manage users'},
+          {r:'Back Office', i:'🔓',c:'#5B21B6',bg:'#EDE9FE',d:'All leads, no delete'},
+          {r:'Team Manager',i:'👔',c:'#065F46',bg:'#ECFDF5',d:'Only their team\'s leads'},
+          {r:'Telecaller',  i:'📞',c:'#9D174D',bg:'#FCE7F3',d:'Only their own assigned leads'},
+          {r:'Employee',    i:'🔒',c:'#075985',bg:'#E0F2FE',d:'Only their own assigned leads'},
+        ].map(x=>`<tr>
+          <td style="width:36px"><span style="background:${x.bg};border-radius:8px;padding:5px 7px">${x.i}</span></td>
+          <td><span style="font-weight:700;color:${x.c}">${x.r}</span></td>
+          <td style="color:#64748B;font-size:12px">${x.d}</td>
+        </tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+
+function exportCSV() {
+  const H=['ID','Customer','Phone','Email','Company / Employer','Salary Account','Gross Salary','Net Salary','DSA Name','Loan Type','Security','Applied Amount','Approved Amount','Disbursed Amount','Bank','Banker Name','Banker Mobile','Banker Email','Status','Agent','Telecaller','Team Manager','Login Date','Disburse Date','Remarks'];
+  const R=leads.map(l=>[l.id,l.customerName,l.phone,l.email||'',l.companyName||'',l.salaryAccount||'',l.grossSalary||'',l.netSalary||'',l.dsaName||'',l.loanType,l.loanSecurity,l.amountApplied||'',l.amountApproved||'',l.amountDisbursed||'',l.bank,l.bankerName||'',l.bankerMobile||'',l.bankerEmail||'',l.status,uName(l.assignedTo),uName(l.telecaller),uName(l.teamManager),l.loginDate||'',l.disburseDate||'',l.remarks||'']);
+  const csv=[H,...R].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='precious_finance_leads.csv'; a.click();
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+function openModal(html, id) {
+  currentModal=id;
+  document.getElementById('modal-box').innerHTML=html;
+  document.getElementById('modal-ovl').style.display='flex';
+}
+function closeModal() {
+  document.getElementById('modal-ovl').style.display='none';
+  currentModal=null; selItem=null;
+}
+
+// LEAD MODAL
+function openLeadModal(lead) {
+  selItem=lead||null;
+  const l=lead||{customerName:'',phone:'',email:'',companyName:'',salaryAccount:'',grossSalary:'',netSalary:'',loanType:'',loanSecurity:'Unsecured',amountApplied:'',amountApproved:'',amountDisbursed:'',bank:'',dsaName:'Precious Finance',bankerName:'',bankerMobile:'',bankerEmail:'',status:'New',assignedTo:cu.id,telecaller:'',teamManager:'',loginDate:new Date().toISOString().split('T')[0],disburseDate:'',remarks:''};
+  const selOpt=(arr,val,valField='id',labelFn)=>arr.map(x=>`<option value="${x[valField]}"${val===x[valField]?' selected':''}>${labelFn(x)}</option>`).join('');
+  const selStr=(opts,val)=>opts.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('');
+  openModal(`
+    <div class="mdl-hd"><h2>${l.id?'Edit Lead':'New Lead'}</h2><button class="mdl-close" onclick="closeModal()">×</button></div>
+    <div class="sec-hd">Customer Details</div>
+    <div class="form-grid">
+      <div><label class="form-label">Customer Name *</label><input class="inp" id="f_cname" value="${l.customerName}" placeholder="Full name"/></div>
+      <div><label class="form-label">Phone *</label><input class="inp" id="f_phone" value="${l.phone}" placeholder="Mobile number"/></div>
+      <div><label class="form-label">Email</label><input class="inp" id="f_email" value="${l.email||''}" placeholder="Email address"/></div>
+      <div><label class="form-label">Company / Employer Name</label><input class="inp" id="f_company" value="${l.companyName||''}" placeholder="e.g. Tata Consultancy Services"/></div>
+    </div>
+    <div class="sec-hd">💰 Salary Details</div>
+    <div class="form-grid">
+      <div><label class="form-label">Salary Account Bank</label><input class="inp" id="f_salacct" value="${l.salaryAccount||''}" placeholder="e.g. HDFC Bank, SBI"/></div>
+      <div><label class="form-label">Gross Salary (₹)</label><input class="inp" id="f_gross" type="number" value="${l.grossSalary||''}" placeholder="Monthly gross salary"/></div>
+      <div><label class="form-label">Net / Take-Home Salary (₹)</label><input class="inp" id="f_net" type="number" value="${l.netSalary||''}" placeholder="Monthly net salary"/></div>
+    </div>
+    <div class="sec-hd">📋 Loan Details</div>
+    <div class="form-grid">
+      <div><label class="form-label">Loan Type *</label><select class="inp" id="f_ltype"><option value="">Select</option>${selStr(LOAN_TYPES,l.loanType)}</select></div>
+      <div><label class="form-label">Security Type *</label><select class="inp" id="f_lsec"><option${l.loanSecurity==='Unsecured'?' selected':''}>Unsecured</option><option${l.loanSecurity==='Secured'?' selected':''}>Secured</option></select></div>
+      <div><label class="form-label">Bank *</label><select class="inp" id="f_bank"><option value="">Select</option>${selStr(BANKS,l.bank)}</select></div>
+      <div><label class="form-label">Status</label><select class="inp" id="f_status">${selStr(STATUSES,l.status)}</select></div>
+    </div>
+    <div class="sec-hd">💵 Loan Amounts</div>
+    <div class="form-grid">
+      <div><label class="form-label">Applied Amount (₹) *</label><input class="inp" id="f_amt_applied" type="number" value="${l.amountApplied||''}" placeholder="Amount requested by customer"/></div>
+      <div><label class="form-label">Approved Amount (₹)</label><input class="inp" id="f_amt_approved" type="number" value="${l.amountApproved||''}" placeholder="Amount sanctioned by bank"/></div>
+      <div><label class="form-label">Disbursed Amount (₹)</label><input class="inp" id="f_amt_disbursed" type="number" value="${l.amountDisbursed||''}" placeholder="Amount actually disbursed"/></div>
+    </div>
+    <div class="sec-hd">📅 Dates</div>
+    <div class="form-grid">
+      <div><label class="form-label">Login Date *</label><input class="inp" id="f_logindate" type="date" value="${l.loginDate||''}"/></div>
+      <div><label class="form-label">Disburse Date</label><input class="inp" id="f_disbursedate" type="date" value="${l.disburseDate||''}"/></div>
+    </div>
+    <div class="sec-hd">🏢 DSA & Banker Details</div>
+    <div class="form-grid">
+      <div><label class="form-label">DSA Name</label><input class="inp" id="f_dsa" value="${l.dsaName||''}" placeholder="Precious Finance"/></div>
+      <div><label class="form-label">Banker Name</label><input class="inp" id="f_bname" value="${l.bankerName||''}" placeholder="Relationship manager"/></div>
+      <div><label class="form-label">Banker Mobile No.</label><input class="inp" id="f_bmob" value="${l.bankerMobile||''}" placeholder="Banker mobile"/></div>
+      <div><label class="form-label">Banker Email ID</label><input class="inp" id="f_bemail" value="${l.bankerEmail||''}" placeholder="banker@bank.com"/></div>
+    </div>
+    <div class="sec-hd">Team Assignment</div>
+    <div class="form-grid">
+      <div><label class="form-label">Assign To (Agent)</label><select class="inp" id="f_agent"><option value="">Select</option>${selOpt(users,l.assignedTo,'id',u=>u.name+' ('+RB[u.role].label+')')}</select></div>
+      <div><label class="form-label">📞 Telecaller</label><select class="inp" id="f_tele"><option value="">— Select —</option>${selOpt(users.filter(u=>u.active&&['telecaller','employee','backoffice'].includes(u.role)),l.telecaller,'id',u=>u.name+' ('+RB[u.role].label+')')}</select></div>
+      <div><label class="form-label">👔 Team Manager</label><select class="inp" id="f_mgr"><option value="">— Select —</option>${selOpt(users.filter(u=>u.active&&['teammanager','admin'].includes(u.role)),l.teamManager,'id',u=>u.name+' ('+RB[u.role].label+')')}</select></div>
+    </div>
+    <div style="margin-top:13px"><label class="form-label">Remarks</label><textarea class="inp" id="f_remarks" rows="2" placeholder="Any notes…" style="resize:vertical">${l.remarks||''}</textarea></div>
+    <div id="f_err" class="err-box" style="display:none"></div>
+    <div style="display:flex;gap:9px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveLead('${l.id||''}')">${l.id?'Save Changes':'Add Lead'}</button>
+    </div>`, 'lead');
+}
+function editLead(id) { openLeadModal(leads.find(l=>l.id===id)); }
+function saveLead(existingId) {
+  const get=id=>document.getElementById(id);
+  const cname=get('f_cname').value.trim(),phone=get('f_phone').value.trim(),ltype=get('f_ltype').value,amt=get('f_amt_applied').value,bank=get('f_bank').value;
+  if(!cname||!phone||!ltype||!amt||!bank){get('f_err').textContent='Fill all required fields.';get('f_err').style.display='block';return;}
+  const lead={id:existingId||uid(),customerName:cname,phone,email:get('f_email').value,companyName:get('f_company').value,salaryAccount:get('f_salacct').value,grossSalary:+get('f_gross').value||0,netSalary:+get('f_net').value||0,loanType:ltype,loanSecurity:get('f_lsec').value,amountApplied:+amt||0,amountApproved:+get('f_amt_approved').value||0,amountDisbursed:+get('f_amt_disbursed').value||0,bank,status:get('f_status').value,dsaName:get('f_dsa').value||'Precious Finance',bankerName:get('f_bname').value,bankerMobile:get('f_bmob').value,bankerEmail:get('f_bemail').value,assignedTo:get('f_agent').value,telecaller:get('f_tele').value,teamManager:get('f_mgr').value,loginDate:get('f_logindate').value||new Date().toISOString().split('T')[0],disburseDate:get('f_disbursedate').value||'',remarks:get('f_remarks').value,addedBy:existingId?(leads.find(l=>l.id===existingId)||{addedBy:cu.id}).addedBy:cu.id};
+  if(existingId) leads=leads.map(l=>l.id===existingId?lead:l); else leads=[lead,...leads];
+  persist(); closeModal(); showToast(existingId?'Lead updated':'Lead added'); setView(view);
+}
+
+// VIEW LEAD
+function viewLead(id) {
+  const l=leads.find(x=>x.id===id); if(!l) return;
+  const sc=SS[l.status]||SS['New'];
+  const sec=l.loanSecurity==='Secured';
+  const rows=[['Lead ID',`<span style="font-family:monospace;font-size:11px">${l.id}</span>`],['Customer',l.customerName],['Phone',l.phone],['Email',l.email||'—'],['Company / Employer',l.companyName||'—'],['Salary Account',l.salaryAccount||'—'],['Gross Salary',l.grossSalary?`<span style="font-weight:700;color:#059669">${fmt(l.grossSalary)}</span>`:'—'],['Net / Take-Home Salary',l.netSalary?`<span style="font-weight:700;color:#0F766E">${fmt(l.netSalary)}</span>`:'—'],['DSA Name',`<span class="tag" style="background:#EEF2FF;color:#4338CA">🏢 ${l.dsaName||'—'}</span>`],['Loan Type',l.loanType],['Security',`<span class="bdg" style="background:${sec?'#DBEAFE':'#F3E8FF'};color:${sec?'#1D4ED8':'#7E22CE'}">${l.loanSecurity}</span>`],['Applied Amount',l.amountApplied?`<span style="font-weight:700;color:#4338CA">${fmt(l.amountApplied)}</span>`:'—'],['Approved Amount',l.amountApproved?`<span style="font-weight:700;color:#059669">${fmt(l.amountApproved)}</span>`:'—'],['Disbursed Amount',l.amountDisbursed?`<span style="font-weight:700;color:#0F766E">${fmt(l.amountDisbursed)}</span>`:'—'],['Bank',l.bank],['Banker Name',l.bankerName||'—'],['Banker Mobile',l.bankerMobile?`<span style="color:#4338CA">📞 ${l.bankerMobile}</span>`:'—'],['Banker Email',l.bankerEmail?`<span style="color:#64748B">✉ ${l.bankerEmail}</span>`:'—'],['Status',`<span class="bdg" style="background:${sc.bg};color:${sc.text}"><span class="bdg-dot" style="background:${sc.dot}"></span>${l.status}</span>`],['Agent',uName(l.assignedTo)],['Telecaller',l.telecaller?`<span class="tag" style="background:#FCE7F3;color:#9D174D">📞 ${uName(l.telecaller)}</span>`:'—'],['Team Manager',l.teamManager?`<span class="tag" style="background:#ECFDF5;color:#065F46">👔 ${uName(l.teamManager)}</span>`:'—'],['Login Date',l.loginDate||'—'],['Disburse Date',l.disburseDate?`<span style="font-weight:700;color:#059669">${l.disburseDate}</span>`:'<span style="color:#CBD5E1">Not disbursed</span>'],['Remarks',l.remarks||'—']];
+  selItem=l;
+  openModal(`
+    <div class="mdl-hd">
+      <div><h2>${l.customerName}</h2>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <span class="bdg" style="background:${sc.bg};color:${sc.text};font-size:11px"><span class="bdg-dot" style="background:${sc.dot}"></span>${l.status}</span>
+          <span class="bdg" style="background:${sec?'#DBEAFE':'#F3E8FF'};color:${sec?'#1D4ED8':'#7E22CE'};font-size:11px">${l.loanSecurity}</span>
+          <span class="bdg" style="background:#EEF2FF;color:#4338CA;font-size:11px">🏢 ${l.dsaName||'—'}</span>
+        </div>
+      </div>
+      <button class="mdl-close" onclick="closeModal()">×</button>
+    </div>
+    <div style="background:#F8FAFC;border-radius:12px;overflow:hidden;margin-bottom:16px">
+      ${rows.map(([k,v])=>`<div class="view-row"><span class="view-key">${k}</span><span class="view-val">${v}</span></div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      ${isAdm()?`<button class="btn btn-d" onclick="confirmDelete('${l.id}')">Delete</button>`:''}
+      <button class="btn btn-g" onclick="closeModal()">Close</button>
+      <button class="btn btn-p" onclick="closeModal();editLead('${l.id}')">Edit Lead</button>
+    </div>`, 'view');
+}
+
+// DELETE
+function confirmDelete(id) {
+  selItem=leads.find(l=>l.id===id);
+  openModal(`
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:40px;margin-bottom:12px">⚠️</div>
+      <h3 style="font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;margin-bottom:8px">Delete Lead?</h3>
+      <p style="color:#64748B;font-size:13px;margin-bottom:26px;line-height:1.6">Delete lead for "<strong>${selItem?.customerName}</strong>"?<br>This action cannot be undone.</p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+        <button class="btn" style="background:#BE123C;color:#fff;border:none" onclick="doDelete()">Yes, Delete</button>
+      </div>
+    </div>`, 'del');
+}
+function doDelete() {
+  if(!selItem) return;
+  leads=leads.filter(l=>l.id!==selItem.id);
+  persist(); closeModal(); showToast('Lead deleted','error'); setView(view);
+}
+
+// USER MODAL
+function openUserModal(user) {
+  selItem=user||null;
+  const u=user||{name:'',username:'',password:'',role:'employee'};
+  openModal(`
+    <div class="mdl-hd"><h2>${u.id?'Edit Employee':'Add Employee'}</h2><button class="mdl-close" onclick="closeModal()">×</button></div>
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div><label class="form-label">Full Name *</label><input class="inp" id="uf_name" value="${u.name}" placeholder="Full name"/></div>
+      <div><label class="form-label">Username *</label><input class="inp" id="uf_user" value="${u.username}" placeholder="Login username"/></div>
+      <div><label class="form-label">Password *</label>
+        <div style="position:relative">
+          <input class="inp" style="padding-right:44px" id="uf_pass" type="password" value="${u.password||''}" placeholder="Set password"/>
+          <button onclick="toggleUPw()" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;cursor:pointer;font-size:13px" id="uf_eye">👁</button>
+        </div>
+      </div>
+      <div><label class="form-label">Role *</label>
+        <select class="inp" id="uf_role">
+          <option value="employee"${u.role==='employee'?' selected':''}>Employee</option>
+          <option value="telecaller"${u.role==='telecaller'?' selected':''}>Telecaller</option>
+          <option value="teammanager"${u.role==='teammanager'?' selected':''}>Team Manager</option>
+          <option value="backoffice"${u.role==='backoffice'?' selected':''}>Back Office</option>
+          <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
+        </select>
+      </div>
+    </div>
+    <div id="uf_err" class="err-box" style="display:none"></div>
+    <div style="display:flex;gap:9px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveUser('${u.id||''}')">${u.id?'Save Changes':'Add Employee'}</button>
+    </div>`, 'user');
+}
+function toggleUPw(){const i=document.getElementById('uf_pass'),e=document.getElementById('uf_eye');i.type=i.type==='password'?'text':'password';e.textContent=i.type==='password'?'👁':'🙈';}
+function editUser(id){openUserModal(users.find(u=>u.id===id));}
+function saveUser(existingId){
+  const name=document.getElementById('uf_name').value.trim(),uname=document.getElementById('uf_user').value.trim(),pass=document.getElementById('uf_pass').value,role=document.getElementById('uf_role').value;
+  const err=document.getElementById('uf_err');
+  if(!name||!uname||!pass||!role){err.textContent='All fields required.';err.style.display='block';return;}
+  if(users.find(u=>u.username===uname&&u.id!==existingId)){err.textContent='Username already exists.';err.style.display='block';return;}
+  if(existingId){
+    users=users.map(u=>u.id===existingId?{...u,name,username:uname,password:pass,role}:u);
+    if(cu?.id===existingId){cu={...cu,name,username:uname,password:pass,role};save(SK.C,cu);}
+    showToast('User updated');
+  } else {
+    users=[...users,{id:eid(),name,username:uname,password:pass,role,active:true}];
+    showToast('Employee added');
+  }
+  persist(); closeModal(); setView(view);
+}
+function toggleUser(id){
+  users=users.map(u=>u.id===id?{...u,active:!u.active}:u);
+  persist(); showToast('Status updated'); setView(view);
+}
+function confirmDeleteUser(id, name){
+  if(!isAdm()){showToast('Only Admin can delete employees','error');return;}
+  selItem={id,name};
+  openModal(`
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:40px;margin-bottom:12px">🗑️</div>
+      <h3 style="font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;margin-bottom:8px">Delete Employee?</h3>
+      <p style="color:#64748B;font-size:13px;margin-bottom:8px;line-height:1.6">Delete employee <strong>"${name}"</strong>?</p>
+      <p style="color:#BE123C;font-size:12px;background:#FFF1F2;border:1px solid #FFE4E6;border-radius:9px;padding:10px;margin-bottom:24px">⚠️ This will permanently remove their account.<br>Their leads will remain but will show no agent.</p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+        <button class="btn" style="background:#BE123C;color:#fff;border:none" onclick="doDeleteUser()">Yes, Delete Employee</button>
+      </div>
+    </div>`, 'deluser');
+}
+function doDeleteUser(){
+  if(!selItem||!isAdm()) return;
+  users=users.filter(u=>u.id!==selItem.id);
+  persist(); closeModal(); showToast('Employee deleted','error'); setView(view);
+}
+
+// ─── STARTUP ──────────────────────────────────────────────────────────────────
+window.onload = function() {
+  if(cu && users.find(u=>u.id===cu.id&&u.active)){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initApp();
+  }
+};
+</script>
+</body>
+</html>
